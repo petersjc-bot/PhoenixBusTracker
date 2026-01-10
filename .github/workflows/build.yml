@@ -1,15 +1,38 @@
 name: Build for Appetize
-on: [push]
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile App
+      - name: Create App Bundle
         run: |
-          mkdir -p build
-          swiftc main.swift -o build/PhoenixTracker
-          zip -j build.zip build/PhoenixTracker
+          # 1. Create the folder Appetize wants
+          mkdir -p PhoenixTracker.app
+          
+          # 2. Compile the code into that folder
+          swiftc main.swift -o PhoenixTracker.app/PhoenixTracker -target arm64-apple-ios17.0-simulator
+          
+          # 3. Create the "ID Card" (Info.plist)
+          cat <<EOF > PhoenixTracker.app/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>CFBundleExecutable</key>
+              <string>PhoenixTracker</string>
+              <key>CFBundleIdentifier</key>
+              <string>com.phoenix.bus-tracker</string>
+              <key>CFBundleName</key>
+              <string>PhoenixTracker</string>
+              <key>UILaunchStoryboardName</key>
+              <string>LaunchScreen</string>
+          </dict>
+          </plist>
+          EOF
+          
+          # 4. Zip the FOLDER, not just the file
+          zip -r build.zip PhoenixTracker.app
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
