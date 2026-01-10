@@ -5,16 +5,16 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create Universal Bundle
+      - name: Build iOS App
         run: |
-          # 1. Create the folder
-          mkdir -p PhoenixTracker.app
+          # 1. Create the official folder structure
+          mkdir -p Payload/PhoenixTracker.app
           
-          # 2. Compile for the Mac-based Simulator (This bypasses the error)
-          swiftc main.swift -o PhoenixTracker.app/PhoenixTracker
+          # 2. Compile specifically for the iPhone Simulator
+          xcrun -sdk iphonesimulator swiftc main.swift -o Payload/PhoenixTracker.app/PhoenixTracker -target arm64-apple-ios17.0-simulator
           
-          # 3. Create the ID Card
-          cat <<EOF > PhoenixTracker.app/Info.plist
+          # 3. Create the "Birth Certificate" (Info.plist)
+          cat <<EOF > Payload/PhoenixTracker.app/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -22,17 +22,19 @@ jobs:
               <key>CFBundleExecutable</key>
               <string>PhoenixTracker</string>
               <key>CFBundleIdentifier</key>
-              <string>com.phoenix.bus-tracker</string>
+              <string>com.phoenix.bustracker</string>
               <key>CFBundleName</key>
               <string>PhoenixTracker</string>
               <key>CFBundlePackageType</key>
               <string>APPL</string>
+              <key>LSRequiresIPhoneOS</key>
+              <true/>
           </dict>
           </plist>
           EOF
           
-          # 4. Zip it up
-          zip -r build.zip PhoenixTracker.app
+          # 4. Zip the Payload folder (This is what Appetize requires)
+          zip -r build.zip Payload
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
