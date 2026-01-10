@@ -1,0 +1,17 @@
+name: Build for Appetize
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile App
+        run: |
+          mkdir -p build
+          swiftc main.swift -o build/PhoenixTracker
+          zip -j build.zip build/PhoenixTracker
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-build
+          path: build.zip
