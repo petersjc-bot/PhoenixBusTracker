@@ -5,21 +5,15 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build for Simulator
+      - name: Build
         run: |
           mkdir -p Payload/PhoenixTracker.app
-          # This line is the most important—it targets the virtual iPhone specifically
-          xcrun -sdk iphonesimulator swiftc main.swift \
-            -target arm64-apple-ios17.0-simulator \
-            -o Payload/PhoenixTracker.app/PhoenixTracker
-          
-          # Create a fresh Info.plist
-          echo '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleExecutable</key><string>PhoenixTracker</string><key>CFBundleIdentifier</key><string>com.phx.bus</string><key>CFBundleName</key><string>PhoenixTracker</string><key>CFBundlePackageType</key><string>APPL</string><key>LSRequiresIPhoneOS</key><true/><key>MinimumOSVersion</key><string>17.0</string></dict></plist>' > Payload/PhoenixTracker.app/Info.plist
-          
-          # Zip the Payload folder directly
+          xcrun -sdk iphonesimulator swiftc main.swift -target arm64-apple-ios17.0-simulator -o Payload/PhoenixTracker.app/PhoenixTracker
+          echo '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleExecutable</key><string>PhoenixTracker</string><key>CFBundleIdentifier</key><string>com.phx.bus</string><key>CFBundleName</key><string>PhoenixTracker</string><key>CFBundlePackageType</key><string>APPL</string><key>LSRequiresIPhoneOS</key><true/></dict></plist>' > Payload/PhoenixTracker.app/Info.plist
           zip -r build.zip Payload
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: app-final-fix
+          name: UPLOAD_THIS
           path: build.zip
+          compression-level: 0
