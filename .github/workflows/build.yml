@@ -7,40 +7,32 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build iOS App
         run: |
-          # 1. Clean up any old attempts
-          rm -rf Payload
-          rm -f build.zip
+          # 1. Start Fresh
+          rm -rf Payload build.zip
           
-          # 2. Create the exact folder structure Appetize expects
+          # 2. Create folder
           mkdir -p Payload/PhoenixTracker.app
           
-          # 3. Compile the code specifically for the iPhone Simulator
+          # 3. Compile for Simulator
           xcrun -sdk iphonesimulator swiftc main.swift -o Payload/PhoenixTracker.app/PhoenixTracker -target arm64-apple-ios17.0-simulator
           
-          # 4. Create the "Identity" file
+          # 4. Create Info.plist
           cat <<EOF > Payload/PhoenixTracker.app/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-              <key>CFBundleExecutable</key>
-              <string>PhoenixTracker</string>
-              <key>CFBundleIdentifier</key>
-              <string>com.phoenix.tracker</string>
-              <key>CFBundleName</key>
-              <string>PhoenixTracker</string>
-              <key>CFBundlePackageType</key>
-              <string>APPL</string>
-              <key>LSRequiresIPhoneOS</key>
-              <true/>
-          </dict>
-          </plist>
+          <plist version="1.0"><dict>
+          <key>CFBundleExecutable</key><string>PhoenixTracker</string>
+          <key>CFBundleIdentifier</key><string>com.phx.bus</string>
+          <key>CFBundleName</key><string>PhoenixTracker</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>LSRequiresIPhoneOS</key><true/></dict></plist>
           EOF
           
-          # 5. Zip ONLY the Payload folder (the key to fixing the error)
-          zip -yr build.zip Payload
+          # 5. THE FIX: Zip the Payload folder directly
+          zip -r build.zip Payload
+          
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-build
+          name: app-bundle  # Changed name to avoid confusion with old files
           path: build.zip
