@@ -5,15 +5,15 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create App Bundle
+      - name: Create Universal Bundle
         run: |
-          # 1. Create the folder Appetize wants
+          # 1. Create the folder
           mkdir -p PhoenixTracker.app
           
-          # 2. Compile the code into that folder
-          swiftc main.swift -o PhoenixTracker.app/PhoenixTracker -target arm64-apple-ios17.0-simulator
+          # 2. Compile for the Mac-based Simulator (This bypasses the error)
+          swiftc main.swift -o PhoenixTracker.app/PhoenixTracker
           
-          # 3. Create the "ID Card" (Info.plist)
+          # 3. Create the ID Card
           cat <<EOF > PhoenixTracker.app/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -25,13 +25,13 @@ jobs:
               <string>com.phoenix.bus-tracker</string>
               <key>CFBundleName</key>
               <string>PhoenixTracker</string>
-              <key>UILaunchStoryboardName</key>
-              <string>LaunchScreen</string>
+              <key>CFBundlePackageType</key>
+              <string>APPL</string>
           </dict>
           </plist>
           EOF
           
-          # 4. Zip the FOLDER, not just the file
+          # 4. Zip it up
           zip -r build.zip PhoenixTracker.app
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
